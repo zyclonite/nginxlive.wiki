@@ -1,4 +1,53 @@
-## nginx configuration
+## Pre-Requirements
+
+* configure your nginx webserver for syslog using a custom log format (see below)
+* setup a mongodb instance
+* download a geoip2 database if you want to translate source ip addresses to geo location
+
+## Requirements
+
+* Java 1.8+ runtime
+* nginx webserver
+* mongo database
+* (optional) geoip2 database
+
+## Installation
+
+* download and unzip the installation package [nginxlive-1.0.0.zip](https://github.com/zyclonite/nginxlive/releases/download/v1.0.0/nginxlive-1.0.0.zip)
+* edit the config.json file to your needs
+* start the application with `./run.sh`
+* or via docker with `docker run -d --name nginxlive -p 5140:5140/udp -p 5141:5141 -v /<path>/config.json:/opt/config.json zyclonite/nginxlive`
+* if you run your mongodb instance in a container as well, you may link it to nginxlive with `--link mongo:mongo`
+
+## Configuration
+
+### http
+
+_host_ - bind ip for the webservice listener (default: 0.0.0.0)
+
+_port_ - port to listen on (default: 5141)
+
+### syslog
+
+_host_ - bind ip for the syslog listener (default: 0.0.0.0)
+
+_port_ - port to listen on (default: 5140)
+
+### mongo
+
+_connection_string_ - mongodb connection string (default: mongodb://localhost:27017)
+
+_db_name_ - mongodb database name (default: nginxlive)
+
+_address_ - internal eventbus address used to communicate with the mongo client
+
+### mmdb
+
+_enabled_ - enabled geoip2 lookup (default: false)
+
+_database_ - path to the geoip2 database (default: ./GeoIP2-City.mmdb)
+
+## nginx logging configuration
 ### nginx log config
     http {
         log_format  json  '{"remoteAddr":"$remote_addr","remoteUser":"$remote_user",'
@@ -17,7 +66,13 @@
 
         access_log  syslog:server=127.0.0.1:5140,tag=nginxjson json;
     }
-### nginx server config
+
+## Nginx proxy config
+
+you can run your instance behind a webserver as well
+
+### example configuration
+
     server {
         listen 80;
         server_name nginxlive.domain.tld;
